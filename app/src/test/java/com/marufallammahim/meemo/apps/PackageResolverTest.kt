@@ -38,4 +38,34 @@ class PackageResolverTest {
 
         assertEquals(AppResolutionResult.ExactOrSingleMatch(app), result)
     }
+
+    @Test
+    fun `matches an incomplete word token without requiring a label prefix`() {
+        val app = InstalledAppInfo("com.google.android.apps.photos", "Google Photos")
+
+        val result = resolver.resolveAppByName("pho", listOf(app))
+
+        assertEquals(AppResolutionResult.ExactOrSingleMatch(app), result)
+    }
+
+    @Test
+    fun `returns ambiguous candidates for a shared token prefix`() {
+        val apps = listOf(
+            InstalledAppInfo("com.google.android.apps.photos", "Google Photos"),
+            InstalledAppInfo("com.example.photoeditor", "Photo Editor")
+        )
+
+        val result = resolver.resolveAppByName("pho", apps)
+
+        assertEquals(AppResolutionResult.AmbiguousMatches(apps), result)
+    }
+
+    @Test
+    fun `does not expand a one character query across word tokens`() {
+        val app = InstalledAppInfo("com.google.android.apps.maps", "Google Maps")
+
+        val result = resolver.resolveAppByName("m", listOf(app))
+
+        assertEquals(AppResolutionResult.NotFound, result)
+    }
 }
