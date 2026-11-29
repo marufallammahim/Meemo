@@ -79,7 +79,7 @@ class PackageResolver @Inject constructor(
             val labelLower = app.appLabel.lowercase(Locale.ROOT)
             val matchesLabelPrefix = labelLower.startsWith(cleanQuery)
             val matchesTokenPrefix = cleanQuery.length >= MIN_TOKEN_PREFIX_LENGTH &&
-                labelLower.split(TOKEN_SEPARATOR).any { token -> token.startsWith(cleanQuery) }
+                labelLower.split(tokenSeparator).any { token -> token.startsWith(cleanQuery) }
             matchesLabelPrefix || matchesTokenPrefix
         }
         if (prefixMatches.size == 1) {
@@ -109,6 +109,6 @@ class PackageResolver @Inject constructor(
         const val MIN_TOKEN_PREFIX_LENGTH = 2
         const val MIN_SUBSTRING_LENGTH = 3
         const val MAX_AMBIGUOUS_CANDIDATES = 6
-        val TOKEN_SEPARATOR = Regex("[\\s_-]+")
+        val tokenSeparator = Regex("[\\s_-]+")
     }
 }
