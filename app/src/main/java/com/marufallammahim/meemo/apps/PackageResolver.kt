@@ -74,21 +74,23 @@ class PackageResolver @Inject constructor(
             return AppResolutionResult.AmbiguousMatches(exactMatches)
         }
 
-        // 2. Prefix match on app label or word token
+        // 2. Prefix match on the label or a complete word token.
         val prefixMatches = installedApps.filter { app ->
             val labelLower = app.appLabel.lowercase(Locale.ROOT)
-            labelLower.startsWith(cleanQuery) ||
-                labelLower.split(Regex("[\\s_-]+")).any { token -> token == cleanQuery }
+            val matchesLabelPrefix = labelLower.startsWith(cleanQuery)
+            val matchesTokenPrefix = cleanQuery.length >= MIN_TOKEN_PREFIX_LENGTH &&
+                labelLower.split(TOKEN_SEPARATOR).any { token -> token.startsWith(cleanQuery) }
+            matchesLabelPrefix || matchesTokenPrefix
         }
         if (prefixMatches.size == 1) {
             return AppResolutionResult.ExactOrSingleMatch(prefixMatches.first())
         }
         if (prefixMatches.size > 1) {
-            return AppResolutionResult.AmbiguousMatches(prefixMatches.take(6))
+            return AppResolutionResult.AmbiguousMatches(prefixMatches.take(MAX_AMBIGUOUS_CANDIDATES))
         }
 
         // 3. Substring match (minimum 3 characters to avoid noisy single-letter matches)
-        if (cleanQuery.length >= 3) {
+        if (cleanQuery.length >= MIN_SUBSTRING_LENGTH) {
             val substringMatches = installedApps.filter { app ->
                 app.appLabel.lowercase(Locale.ROOT).contains(cleanQuery)
             }
@@ -96,10 +98,17 @@ class PackageResolver @Inject constructor(
                 return AppResolutionResult.ExactOrSingleMatch(substringMatches.first())
             }
             if (substringMatches.size > 1) {
-                return AppResolutionResult.AmbiguousMatches(substringMatches.take(6))
+                return AppResolutionResult.AmbiguousMatches(substringMatches.take(MAX_AMBIGUOUS_CANDIDATES))
             }
         }
 
         return AppResolutionResult.NotFound
+    }
+
+    private companion object {
+        const val MIN_TOKEN_PREFIX_LENGTH = 2
+        const val MIN_SUBSTRING_LENGTH = 3
+        const val MAX_AMBIGUOUS_CANDIDATES = 6
+        val TOKEN_SEPARATOR = Regex("[\\s_-]+")
     }
 }
