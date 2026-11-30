@@ -15,6 +15,14 @@ class LanguageResolverTest {
     }
 
     @Test
+    fun `detects Latin extended letters in mixed Bengali commands`() {
+        assertEquals(DetectedLanguage.MIXED_BANGLISH, resolver.detectLanguage("Café বাংলা"))
+        assertEquals(DetectedLanguage.MIXED_BANGLISH, resolver.detectLanguage("বাংলা Café"))
+        assertEquals(DetectedLanguage.ENGLISH, resolver.detectLanguage("Café au lait"))
+        assertEquals(DetectedLanguage.BENGALI, resolver.detectLanguage("বাংলা Привет"))
+    }
+
+    @Test
     fun `detects Banglish using standalone command markers`() {
         assertEquals(DetectedLanguage.MIXED_BANGLISH, resolver.detectLanguage("Chrome kholo"))
         assertEquals(DetectedLanguage.ENGLISH, resolver.detectLanguage("the word kholopen"))
