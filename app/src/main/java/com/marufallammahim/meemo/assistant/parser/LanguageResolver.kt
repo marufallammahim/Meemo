@@ -16,12 +16,13 @@ class LanguageResolver @Inject constructor() {
         var hasBengaliScript = false
         var hasLatinScript = false
         for (ch in input) {
-            when (ch.code) {
-                in 0x0980..0x09FF -> hasBengaliScript = true
-                in 0x0041..0x005A, in 0x0061..0x007A -> hasLatinScript = true
+            when (Character.UnicodeScript.of(ch.code)) {
+                Character.UnicodeScript.BENGALI -> hasBengaliScript = true
+                Character.UnicodeScript.LATIN -> hasLatinScript = true
+                else -> Unit
             }
+            if (hasBengaliScript && hasLatinScript) return DetectedLanguage.MIXED_BANGLISH
         }
-        if (hasBengaliScript && hasLatinScript) return DetectedLanguage.MIXED_BANGLISH
         if (hasBengaliScript) return DetectedLanguage.BENGALI
 
         val lower = input.lowercase(Locale.ROOT)
