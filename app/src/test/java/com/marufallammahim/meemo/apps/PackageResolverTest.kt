@@ -5,6 +5,7 @@ import com.marufallammahim.meemo.domain.model.InstalledAppInfo
 import io.mockk.mockk
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.text.Normalizer
 import java.util.Locale
 
 class PackageResolverTest {
@@ -67,5 +68,22 @@ class PackageResolverTest {
         val result = resolver.resolveAppByName("m", listOf(app))
 
         assertEquals(AppResolutionResult.NotFound, result)
+    }
+
+    @Test
+    fun `matches canonically equivalent Bengali app labels and queries`() {
+        val composedLabel = "মিমো"
+        val decomposedText = Normalizer.normalize(composedLabel, Normalizer.Form.NFD)
+        val composedApp = InstalledAppInfo("com.example.meemo", composedLabel)
+        val decomposedApp = InstalledAppInfo("com.example.meemo.decomposed", decomposedText)
+
+        assertEquals(
+            AppResolutionResult.ExactOrSingleMatch(composedApp),
+            resolver.resolveAppByName(decomposedText, listOf(composedApp))
+        )
+        assertEquals(
+            AppResolutionResult.ExactOrSingleMatch(decomposedApp),
+            resolver.resolveAppByName(composedLabel, listOf(decomposedApp))
+        )
     }
 }
