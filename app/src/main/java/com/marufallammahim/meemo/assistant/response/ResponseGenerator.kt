@@ -29,7 +29,10 @@ class ResponseGenerator @Inject constructor() {
         val useBengali = when (languageMode) {
             AppLanguageMode.BENGALI -> true
             AppLanguageMode.ENGLISH -> false
-            AppLanguageMode.BILINGUAL_AUTO -> detectedLanguage == DetectedLanguage.BENGALI
+            AppLanguageMode.BILINGUAL_AUTO -> when (detectedLanguage) {
+                DetectedLanguage.BENGALI, DetectedLanguage.MIXED_BANGLISH -> true
+                DetectedLanguage.ENGLISH -> false
+            }
         }
         val langTag = if (useBengali) "bn-BD" else "en-US"
 
