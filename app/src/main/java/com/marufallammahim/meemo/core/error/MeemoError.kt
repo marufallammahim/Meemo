@@ -68,10 +68,9 @@ sealed class MeemoError(
         code = "ERR_APP_LAUNCH_FAILED",
         titleEn = "Couldn't Open App",
         titleBn = "অ্যাপটি খোলা যায়নি",
-        messageEn = "'$appName' is installed, but Android could not start it. Try opening it from the launcher or retry.",
-        messageBn = "'$appName' ইনস্টল করা আছে, কিন্তু অ্যান্ড্রয়েড অ্যাপটি চালু করতে পারেনি। লঞ্চার থেকে খুলে দেখুন অথবা আবার চেষ্টা করুন।",
-        recoveryAction = RecoveryActionType.RETRY,
-        isRetryable = true
+        messageEn = "'$appName' is installed, but Android could not start it. Open it from the launcher or check whether it is disabled.",
+        messageBn = "'$appName' ইনস্টল করা আছে, কিন্তু অ্যান্ড্রয়েড অ্যাপটি চালু করতে পারেনি। লঞ্চার থেকে খুলুন অথবা অ্যাপটি নিষ্ক্রিয় আছে কি না দেখুন।",
+        recoveryAction = RecoveryActionType.NONE
     )
 
     data object BrowserNotFound : MeemoError(
