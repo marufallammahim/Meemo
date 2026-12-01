@@ -5,7 +5,6 @@ import com.marufallammahim.meemo.assistant.command.DetectedLanguage
 import com.marufallammahim.meemo.domain.model.AppLanguageMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ResponseGeneratorTest {
@@ -44,6 +43,19 @@ class ResponseGeneratorTest {
         assertEquals("হয়ে গেছে।", bengali.spokenText)
         assertEquals("en-US", english.languageTag)
         assertEquals("Done.", english.spokenText)
+    }
+
+    @Test
+    fun `uses Bengali responses for Banglish commands in automatic mode`() {
+        val response = generator.generate(
+            ActionResult.Success("Opened Chrome.", "ক্রোম খোলা হয়েছে।"),
+            AppLanguageMode.BILINGUAL_AUTO,
+            DetectedLanguage.MIXED_BANGLISH
+        )
+
+        assertEquals("bn-BD", response.languageTag)
+        assertEquals("ক্রোম খোলা হয়েছে।", response.displayBody)
+        assertEquals("ক্রোম খোলা হয়েছে।", response.spokenText)
     }
 
     @Test
