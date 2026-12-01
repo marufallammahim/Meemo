@@ -9,6 +9,12 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
+sealed interface AppLaunchResult {
+    data object Launched : AppLaunchResult
+    data object NotFound : AppLaunchResult
+    data object Failed : AppLaunchResult
+}
+
 @Singleton
 class AppManager @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -20,17 +26,17 @@ class AppManager @Inject constructor(
 
     fun listInstalledBrowsers(): List<InstalledAppInfo> = browserResolver.getInstalledBrowsers()
 
-    fun launchPackage(packageName: String): Boolean {
+    fun launchPackage(packageName: String): AppLaunchResult {
         return try {
             val launchIntent = context.packageManager.getLaunchIntentForPackage(packageName)
-                ?: return false
+                ?: return AppLaunchResult.NotFound
             launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(launchIntent)
             safeLogger.info("AppManager", "Launched package=$packageName")
-            true
+            AppLaunchResult.Launched
         } catch (e: Exception) {
             safeLogger.error("AppManager", "Failed launching package=$packageName", e)
-            false
+            AppLaunchResult.Failed
         }
     }
 

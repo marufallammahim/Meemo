@@ -3,6 +3,7 @@ package com.marufallammahim.meemo.actions.app
 import com.marufallammahim.meemo.actions.ActionExecutor
 import com.marufallammahim.meemo.actions.ActionResult
 import com.marufallammahim.meemo.actions.MeemoAction
+import com.marufallammahim.meemo.apps.AppLaunchResult
 import com.marufallammahim.meemo.apps.AppManager
 import com.marufallammahim.meemo.apps.BrowserResolutionResult
 import com.marufallammahim.meemo.apps.BrowserResolver
@@ -16,16 +17,19 @@ class OpenAppActionExecutor @Inject constructor(
 ) : ActionExecutor<MeemoAction.OpenApplication> {
 
     override suspend fun execute(action: MeemoAction.OpenApplication): ActionResult {
-        val launched = appManager.launchPackage(action.packageName)
-        return if (launched) {
-            ActionResult.Success(
+        return when (appManager.launchPackage(action.packageName)) {
+            AppLaunchResult.Launched -> ActionResult.Success(
                 summaryEn = "Opened ${action.appLabel}.",
                 summaryBn = "${action.appLabel} খোলা হয়েছে।",
                 verifiedBySystem = true,
                 details = mapOf("packageName" to action.packageName)
             )
-        } else {
-            ActionResult.Failed(MeemoError.ApplicationNotFound(action.appLabel))
+            AppLaunchResult.NotFound -> ActionResult.Failed(
+                MeemoError.ApplicationNotFound(action.appLabel)
+            )
+            AppLaunchResult.Failed -> ActionResult.Failed(
+                MeemoError.ApplicationLaunchFailed(action.appLabel)
+            )
         }
     }
 }
