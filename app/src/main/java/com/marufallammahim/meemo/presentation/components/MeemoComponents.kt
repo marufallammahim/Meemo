@@ -29,7 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.marufallammahim.meemo.actions.MeemoAction
 import com.marufallammahim.meemo.core.error.MeemoError
-import com.marufallammahim.meemo.core.error.RecoveryActionType
+import com.marufallammahim.meemo.core.error.hasSupportedRecoveryAction
 import com.marufallammahim.meemo.domain.model.ConversationEntryModel
 import com.marufallammahim.meemo.domain.model.InstalledAppInfo
 import com.marufallammahim.meemo.presentation.theme.MeemoDimens
@@ -272,7 +272,7 @@ fun ErrorRecoveryBanner(
                 OutlinedButton(onClick = onDismiss) {
                     Text("Dismiss")
                 }
-                if (error.recoveryAction != RecoveryActionType.NONE) {
+                if (error.hasSupportedRecoveryAction()) {
                     Spacer(modifier = Modifier.width(MeemoDimens.SpaceXS))
                     Button(onClick = { onRecoveryActionClick(error) }) {
                         Text("Resolve")
