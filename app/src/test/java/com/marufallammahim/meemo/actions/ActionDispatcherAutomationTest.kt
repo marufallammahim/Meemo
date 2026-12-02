@@ -5,6 +5,7 @@ import com.marufallammahim.meemo.actions.media.VolumeMediaActionExecutor
 import com.marufallammahim.meemo.core.error.MeemoError
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -33,7 +34,7 @@ class ActionDispatcherAutomationTest {
             ActionResult.Failed(MeemoError.HardwareUnavailable("Camera Flash"))
         every {
             volumeMediaExecutor.executeMediaControl(MeemoAction.MediaControl(MediaCommandType.PAUSE))
-        } returns ActionResult.Success("Media paused.", "মিডিয়া থামানো হয়েছে。")
+        } returns ActionResult.Success("Media paused.", "মিডিয়া থামানো হয়েছে।")
 
         val result = dispatcher.dispatch(
             MeemoAction.ExecuteAutomationRoutine(
@@ -52,5 +53,47 @@ class ActionDispatcherAutomationTest {
         assertTrue(partial.summaryBn.contains("1টি ধাপ"))
         assertTrue(partial.reasonEn.contains("#1 (FAILED)"))
         assertTrue(partial.reasonBn.contains("#1 (FAILED)"))
+    }
+
+    @Test
+    fun `continues later routine steps after an unexpected step exception`() = runTest {
+        every { torchExecutor.executeTorch(turnOn = true) } throws IllegalStateException("platform failure")
+        every {
+            volumeMediaExecutor.executeMediaControl(MeemoAction.MediaControl(MediaCommandType.PAUSE))
+        } returns ActionResult.Success("Media paused.", "মিডিয়া থামানো হয়েছে।")
+
+        val result = dispatcher.dispatch(
+            MeemoAction.ExecuteAutomationRoutine(
+                routineName = "Evening routine",
+                steps = listOf(
+                    MeemoAction.TurnTorchOn,
+                    MeemoAction.MediaControl(MediaCommandType.PAUSE)
+                )
+            )
+        )
+
+        val partial = result as ActionResult.PartialSuccess
+        assertTrue(partial.summaryEn.contains("1 of 2 steps succeeded"))
+        assertTrue(partial.reasonEn.contains("#1 (FAILED)"))
+        assertTrue(partial.reasonEn.contains("Steps needing attention"))
+    }
+
+    @Test
+    fun `propagates coroutine cancellation instead of converting it to a step failure`() = runTest {
+        every { torchExecutor.executeTorch(turnOn = true) } throws CancellationException("cancelled")
+
+        var cancellationPropagated = false
+        try {
+            dispatcher.dispatch(
+                MeemoAction.ExecuteAutomationRoutine(
+                    routineName = "Cancelled routine",
+                    steps = listOf(MeemoAction.TurnTorchOn)
+                )
+            )
+        } catch (cancelled: CancellationException) {
+            cancellationPropagated = true
+        }
+
+        assertTrue(cancellationPropagated)
     }
 }

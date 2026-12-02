@@ -6,11 +6,13 @@ import com.marufallammahim.meemo.actions.device.DeviceInfoActionExecutor
 import com.marufallammahim.meemo.actions.device.TorchActionExecutor
 import com.marufallammahim.meemo.actions.media.VolumeMediaActionExecutor
 import com.marufallammahim.meemo.actions.settings.SettingsActionExecutor
+import com.marufallammahim.meemo.core.error.MeemoError
 import com.marufallammahim.meemo.core.result.ResultWrapper
 import com.marufallammahim.meemo.domain.repository.MeemoRepository
 import com.marufallammahim.meemo.notifications.NotificationReadAloud
 import com.marufallammahim.meemo.root.RootManager
 import com.marufallammahim.meemo.tts.TtsController
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -69,7 +71,17 @@ class ActionDispatcher @Inject constructor(
                 )
             }
             is MeemoAction.ExecuteAutomationRoutine -> {
-                val results = action.steps.map { step -> dispatch(step) }
+                val results = action.steps.mapIndexed { index, step ->
+                    try {
+                        dispatch(step)
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        ActionResult.Failed(
+                            MeemoError.InternalFailure("routine step ${index + 1}")
+                        )
+                    }
+                }
                 val successCount = results.count { it is ActionResult.Success }
                 if (successCount == results.size) {
                     ActionResult.Success(
