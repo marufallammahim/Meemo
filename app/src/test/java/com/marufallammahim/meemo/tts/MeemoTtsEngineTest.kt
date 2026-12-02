@@ -1,5 +1,6 @@
 package com.marufallammahim.meemo.tts
 
+import android.speech.tts.TextToSpeech
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -7,6 +8,19 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MeemoTtsEngineTest {
+
+    @Test
+    fun `accepts supported TTS language status values`() {
+        assertTrue(TextToSpeech.LANG_AVAILABLE.isSupportedTtsLanguageStatus())
+        assertTrue(TextToSpeech.LANG_COUNTRY_AVAILABLE.isSupportedTtsLanguageStatus())
+        assertTrue(TextToSpeech.LANG_COUNTRY_VAR_AVAILABLE.isSupportedTtsLanguageStatus())
+    }
+
+    @Test
+    fun `rejects missing and unsupported TTS language status values`() {
+        assertFalse(TextToSpeech.LANG_MISSING_DATA.isSupportedTtsLanguageStatus())
+        assertFalse(TextToSpeech.LANG_NOT_SUPPORTED.isSupportedTtsLanguageStatus())
+    }
 
     @Test
     fun `clamps finite speech rates to supported range`() {
