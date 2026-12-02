@@ -8,6 +8,7 @@ import com.marufallammahim.meemo.actions.MeemoAction
 import com.marufallammahim.meemo.assistant.command.CommandInputSource
 import com.marufallammahim.meemo.assistant.engine.AssistantExecutionState
 import com.marufallammahim.meemo.core.error.MeemoError
+import com.marufallammahim.meemo.domain.model.AppLanguageMode
 import com.marufallammahim.meemo.domain.model.ConversationEntryModel
 import com.marufallammahim.meemo.domain.model.InstalledAppInfo
 import com.marufallammahim.meemo.domain.model.UserPreferences
@@ -216,8 +217,11 @@ class AssistantViewModel @Inject constructor(
             VoiceRecognitionState.Stopping -> Unit
             else -> {
                 ttsController.stopSpeaking()
-                val localeTag = uiState.value.preferences.languageMode.bcp47Tag
-                voiceController.startVoiceCapture(localeTag)
+                val languageMode = uiState.value.preferences.languageMode
+                voiceController.startVoiceCapture(
+                    localeTag = languageMode.bcp47Tag,
+                    enableBilingualLanguageSwitch = languageMode == AppLanguageMode.BILINGUAL_AUTO
+                )
             }
         }
     }

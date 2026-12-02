@@ -44,6 +44,16 @@ Meemo reports success only when Android exposes the requested media-stream level
 
 These phrases are matched as complete commands; Banglish action words are also used by language detection so the assistant can choose the appropriate response language.
 
+## Voice recognition language modes
+
+- **English** requests recognition in `en-US`.
+- **Bengali** requests recognition in `bn-BD`.
+- **Auto (English + বাংলা)** requests Android 14+ language switching between `en-US` and `bn-BD`, using balanced switching sensitivity. The recognition service must support language switching and have the corresponding language models downloaded; some services may ignore the optional extras.
+- Android 13 and earlier keep the existing single-locale behavior in Auto mode (`en-US`) because the platform language-switch extras are not available there.
+- If a required recognition model is missing, Android may return a language-unavailable error. Install the relevant speech language pack or select a supported explicit language in Meemo settings.
+
+The language-switch request affects speech recognition only. It does not enable network access by itself; actual online/offline behavior remains controlled by the installed recognition service.
+
 ## Saved automation routines
 
 The Memory & Aliases screen can create a sample routine. A routine is stored locally with a display name, trigger phrase, ordered steps, enabled state, and confirmation preference.
@@ -64,6 +74,13 @@ The Memory & Aliases screen can create a sample routine. A routine is stored loc
 - [ ] Type open an-app-that-is-not-installed; verify Meemo returns a clear unsupported message.
 - [ ] Type an unclear phrase; verify Meemo does not execute an arbitrary action.
 - [ ] Type Hey Meemo, please open browser; verify wake phrase and filler removal.
+
+## Voice recognition manual verification
+
+- [ ] On Android 14+, use Auto mode and speak English and Bengali commands in separate sessions; verify the recognizer can switch between the two installed language models.
+- [ ] Select English or Bengali explicitly and verify Meemo keeps the requested single recognition locale.
+- [ ] Test Auto mode on Android 13 or earlier and verify the existing English-default recognition behavior remains unchanged.
+- [ ] Remove or disable one speech model and verify Meemo reports the platform language-unavailable error without crashing.
 
 ## Automation manual verification
 
