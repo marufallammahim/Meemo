@@ -7,6 +7,29 @@ import org.junit.Test
 class SpeechRecognizerControllerErrorMappingTest {
 
     @Test
+    fun `enables English and Bengali switching for auto mode on Android 14+`() {
+        val expected = listOf("en-US", "bn-BD")
+        assertEquals(expected, RecognitionLanguageSwitchPolicy.allowedLanguages(true, 34))
+        assertEquals(expected, RecognitionLanguageSwitchPolicy.allowedLanguages(true, 35))
+    }
+
+    @Test
+    fun `does not enable switching for explicit language modes`() {
+        assertEquals(
+            emptyList<String>(),
+            RecognitionLanguageSwitchPolicy.allowedLanguages(false, 34)
+        )
+    }
+
+    @Test
+    fun `keeps legacy recognizers on the selected locale before Android 14`() {
+        assertEquals(
+            emptyList<String>(),
+            RecognitionLanguageSwitchPolicy.allowedLanguages(true, 33)
+        )
+    }
+
+    @Test
     fun `maps modern recognizer errors to actionable messages`() {
         assertEquals(
             "Too many recognition requests; wait and try again",

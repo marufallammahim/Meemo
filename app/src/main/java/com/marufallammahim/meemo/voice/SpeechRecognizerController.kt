@@ -2,6 +2,7 @@ package com.marufallammahim.meemo.voice
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
@@ -37,7 +38,10 @@ class SpeechRecognizerController @Inject constructor(
     fun isRecognitionAvailable(): Boolean =
         SpeechRecognizer.isRecognitionAvailable(context)
 
-    fun startListening(localeTag: String = "en-US") {
+    fun startListening(
+        localeTag: String = "en-US",
+        enableBilingualLanguageSwitch: Boolean = false
+    ) {
         if (!permissionChecker.hasRecordAudioPermission()) {
             _state.value = VoiceRecognitionState.Error(
                 MeemoError.PermissionDenied(
@@ -72,6 +76,22 @@ class SpeechRecognizerController @Inject constructor(
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE, localeTag)
                 putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
                 putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+                val allowedLanguages = RecognitionLanguageSwitchPolicy.allowedLanguages(
+                    enabled = enableBilingualLanguageSwitch,
+                    sdkInt = Build.VERSION.SDK_INT
+                )
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+                    allowedLanguages.isNotEmpty()
+                ) {
+                    putExtra(
+                        RecognizerIntent.EXTRA_ENABLE_LANGUAGE_SWITCH,
+                        RecognizerIntent.LANGUAGE_SWITCH_BALANCED
+                    )
+                    putStringArrayListExtra(
+                        RecognizerIntent.EXTRA_LANGUAGE_SWITCH_ALLOWED_LANGUAGES,
+                        ArrayList(allowedLanguages)
+                    )
+                }
             }
             _state.value = VoiceRecognitionState.Listening(localeTag)
             recognizer.startListening(intent)

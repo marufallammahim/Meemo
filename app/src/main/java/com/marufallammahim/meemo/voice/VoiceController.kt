@@ -10,7 +10,10 @@ class VoiceController @Inject constructor(
 ) {
     val recognitionState: StateFlow<VoiceRecognitionState> = speechRecognizerController.state
 
-    fun startVoiceCapture(localeTag: String) = speechRecognizerController.startListening(localeTag)
+    fun startVoiceCapture(
+        localeTag: String,
+        enableBilingualLanguageSwitch: Boolean = false
+    ) = speechRecognizerController.startListening(localeTag, enableBilingualLanguageSwitch)
     fun stopVoiceCapture() = speechRecognizerController.stopListening()
     fun cancelVoiceCapture() = speechRecognizerController.cancelAndRelease()
 }
