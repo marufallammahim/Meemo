@@ -23,6 +23,9 @@ enum class TtsEngineState {
 internal fun TtsEngineState.acceptsSpeech(): Boolean =
     this == TtsEngineState.READY || this == TtsEngineState.SPEAKING
 
+internal fun Int.isSupportedTtsLanguageStatus(): Boolean =
+    this >= TextToSpeech.LANG_AVAILABLE
+
 @Singleton
 class MeemoTtsEngine @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -86,7 +89,7 @@ class MeemoTtsEngine @Inject constructor(
         if (!_state.value.acceptsSpeech()) return false
         val engine = tts ?: return false
         val locale = Locale.forLanguageTag(languageTag)
-        return engine.isLanguageAvailable(locale) >= TextToSpeech.LANG_AVAILABLE
+        return engine.isLanguageAvailable(locale).isSupportedTtsLanguageStatus()
     }
 
     @Synchronized
@@ -192,16 +195,15 @@ class MeemoTtsEngine @Inject constructor(
         }
 
         val locale = Locale.forLanguageTag(request.languageTag)
-        if (engine.isLanguageAvailable(locale) < TextToSpeech.LANG_AVAILABLE) {
+        val languageStatus = engine.setLanguage(locale)
+        if (!languageStatus.isSupportedTtsLanguageStatus()) {
             safeLogger.warn(
                 "MeemoTtsEngine",
-                "Locale ${request.languageTag} unavailable in installed TTS engine"
+                "TTS engine rejected locale ${request.languageTag} with status=$languageStatus"
             )
             executeActionLocked(engine, speechQueue.complete(request.id, nowMillis))
             return
         }
-
-        engine.language = locale
         engine.setSpeechRate(normalizeSpeechRate(request.speechRate))
         // Only one utterance is submitted to Android at a time; the app queue owns ordering.
         val result = engine.speak(request.text, TextToSpeech.QUEUE_FLUSH, null, request.id)
