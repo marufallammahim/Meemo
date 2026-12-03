@@ -15,6 +15,7 @@ enum class RecoveryActionType {
     OPEN_NOTIFICATION_LISTENER_SETTINGS,
     OPEN_ACCESSIBILITY_SETTINGS,
     OPEN_SYSTEM_SETTINGS,
+    OPEN_TTS_SETTINGS,
     CONFIGURE_AI_CREDENTIALS
 }
 
@@ -133,7 +134,7 @@ sealed class MeemoError(
         titleBn = "ভয়েস আউটপুট উপলব্ধ নয়",
         messageEn = "Text-to-speech voice for $localeName is not installed on this device. Showing text response instead.",
         messageBn = "এই ডিভাইসে $localeName ভাষার ভয়েস প্যাক ইনস্টল করা নেই। টেক্সট উত্তর দেখানো হচ্ছে।",
-        recoveryAction = RecoveryActionType.OPEN_SYSTEM_SETTINGS
+        recoveryAction = RecoveryActionType.OPEN_TTS_SETTINGS
     )
 
     data class RootUnavailableOrRejected(val reason: String) : MeemoError(
@@ -165,3 +166,20 @@ sealed class MeemoError(
         isRetryable = true
     )
 }
+
+/**
+ * True only when the assistant screen has a real handler for the recovery action.
+ * Unsupported suggestions stay hidden rather than presenting a button that only dismisses the error.
+ */
+fun MeemoError.hasSupportedRecoveryAction(): Boolean = when (recoveryAction) {
+    RecoveryActionType.OPEN_APP_SETTINGS,
+    RecoveryActionType.OPEN_NOTIFICATION_LISTENER_SETTINGS,
+    RecoveryActionType.OPEN_ACCESSIBILITY_SETTINGS,
+    RecoveryActionType.OPEN_SYSTEM_SETTINGS,
+    RecoveryActionType.OPEN_TTS_SETTINGS -> true
+    RecoveryActionType.REQUEST_RUNTIME_PERMISSION ->
+        this is MeemoError.PermissionDenied && permissionName == RECORD_AUDIO_PERMISSION
+    else -> false
+}
+
+private const val RECORD_AUDIO_PERMISSION = "android.permission.RECORD_AUDIO"

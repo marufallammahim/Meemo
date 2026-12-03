@@ -29,6 +29,10 @@ class SettingsCoordinator @Inject constructor(
         )
     }
 
+    fun openSystemSettings() {
+        launchSafe(Intent(Settings.ACTION_SETTINGS))
+    }
+
     fun openTtsSettings() {
         launchSafe(Intent("com.android.settings.TTS_SETTINGS"))
     }

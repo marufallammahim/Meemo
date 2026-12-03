@@ -240,9 +240,12 @@ class AssistantViewModel @Inject constructor(
                 settingsCoordinator.openNotificationListenerSettings()
             com.marufallammahim.meemo.core.error.RecoveryActionType.OPEN_ACCESSIBILITY_SETTINGS ->
                 settingsCoordinator.openAccessibilitySettings()
-            com.marufallammahim.meemo.core.error.RecoveryActionType.OPEN_APP_SETTINGS,
-            com.marufallammahim.meemo.core.error.RecoveryActionType.OPEN_SYSTEM_SETTINGS ->
+            com.marufallammahim.meemo.core.error.RecoveryActionType.OPEN_APP_SETTINGS ->
                 settingsCoordinator.openAppDetailsSettings()
+            com.marufallammahim.meemo.core.error.RecoveryActionType.OPEN_SYSTEM_SETTINGS ->
+                settingsCoordinator.openSystemSettings()
+            com.marufallammahim.meemo.core.error.RecoveryActionType.OPEN_TTS_SETTINGS ->
+                settingsCoordinator.openTtsSettings()
             else -> dismissError()
         }
     }
