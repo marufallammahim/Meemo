@@ -83,7 +83,7 @@ class VolumeMediaActionExecutor @Inject constructor(
             ActionResult.Success(
                 summaryEn = "Adjusted media volume (${action.direction.name.lowercase()}).",
                 summaryBn = "ভলিউম পরিবর্তন করা হয়েছে (${action.direction.name})।",
-                verifiedBySystem = true
+                verifiedBySystem = false
             )
         } catch (e: Exception) {
             ActionResult.Failed(MeemoError.InternalFailure("Audio adjustment"))
