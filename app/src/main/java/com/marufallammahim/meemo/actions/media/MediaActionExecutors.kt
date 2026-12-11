@@ -9,9 +9,16 @@ import com.marufallammahim.meemo.actions.MeemoAction
 import com.marufallammahim.meemo.assistant.entity.VolumeDirection
 import com.marufallammahim.meemo.core.error.MeemoError
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.roundToInt
+
+internal fun resolveAudioStream(streamName: String): Int = when (streamName.uppercase(Locale.ROOT)) {
+    "RING" -> AudioManager.STREAM_RING
+    "ALARM" -> AudioManager.STREAM_ALARM
+    else -> AudioManager.STREAM_MUSIC
+}
 
 @Singleton
 class VolumeMediaActionExecutor @Inject constructor(
@@ -25,11 +32,7 @@ class VolumeMediaActionExecutor @Inject constructor(
         val manager = audioManager
             ?: return ActionResult.Unavailable(MeemoError.HardwareUnavailable("AudioManager"))
 
-        val stream = when (action.streamName.uppercase()) {
-            "RING" -> AudioManager.STREAM_RING
-            "ALARM" -> AudioManager.STREAM_ALARM
-            else -> AudioManager.STREAM_MUSIC
-        }
+        val stream = resolveAudioStream(action.streamName)
         return try {
             val maxVol = manager.getStreamMaxVolume(stream).coerceAtLeast(1)
             val targetIndex = ((action.levelPercent / 100.0f) * maxVol).roundToInt().coerceIn(0, maxVol)
@@ -38,7 +41,7 @@ class VolumeMediaActionExecutor @Inject constructor(
             val verifiedPct = ((verifiedIndex.toFloat() / maxVol) * 100).roundToInt()
 
             ActionResult.Success(
-                summaryEn = "${action.streamName.lowercase().replaceFirstChar { it.uppercase() }} volume set to $verifiedPct%.",
+                summaryEn = "Volume set to $verifiedPct% for ${action.streamName.lowercase(Locale.ROOT)}.",
                 summaryBn = "ভলিউম $verifiedPct% এ সেট করা হয়েছে।",
                 verifiedBySystem = true,
                 details = mapOf("volumePercent" to "$verifiedPct%")
