@@ -20,6 +20,8 @@ internal fun resolveAudioStream(streamName: String): Int = when (streamName.uppe
     else -> AudioManager.STREAM_MUSIC
 }
 
+internal fun formatMediaActionName(name: String): String = name.lowercase(Locale.ROOT)
+
 @Singleton
 class VolumeMediaActionExecutor @Inject constructor(
     @ApplicationContext private val context: Context
@@ -84,7 +86,7 @@ class VolumeMediaActionExecutor @Inject constructor(
                 )
             }
             ActionResult.Success(
-                summaryEn = "Adjusted media volume (${action.direction.name.lowercase()}).",
+                summaryEn = "Adjusted media volume (${formatMediaActionName(action.direction.name)}).",
                 summaryBn = "ভলিউম পরিবর্তন করা হয়েছে (${action.direction.name})।",
                 verifiedBySystem = false
             )
@@ -108,7 +110,7 @@ class VolumeMediaActionExecutor @Inject constructor(
             manager.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
             manager.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, keyCode))
             ActionResult.Success(
-                summaryEn = "Sent media ${action.command.name.lowercase()} command to active player.",
+                summaryEn = "Sent media ${formatMediaActionName(action.command.name)} command to active player.",
                 summaryBn = "মিডিয়া প্লেয়ারে ${action.command.name} কমান্ড পাঠানো হয়েছে।",
                 verifiedBySystem = false
             )
