@@ -74,7 +74,7 @@ class NotificationReadAloud @Inject constructor(
             }
             if (!isRecent(item.receivedAtMs, nowMillis)) return@withLock
 
-            val signature = "${item.senderOrTitle}:${item.messageBody}"
+            val signature = notificationContentSignature(item.senderOrTitle, item.messageBody)
             if (!policy.shouldProcessNotification(item.packageName, signature, prefs)) {
                 return@withLock
             }
