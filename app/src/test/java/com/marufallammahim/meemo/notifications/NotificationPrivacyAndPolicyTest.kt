@@ -19,6 +19,15 @@ class NotificationPrivacyAndPolicyTest {
     }
 
     @Test
+    fun `notification signature keeps title and body boundaries distinct`() {
+        val first = notificationContentSignature("Alice: Bob", "Hello")
+        val second = notificationContentSignature("Alice", "Bob: Hello")
+
+        assertFalse(first == second)
+        assertEquals(first, notificationContentSignature("Alice: Bob", "Hello"))
+    }
+
+    @Test
     fun `suppresses duplicate notifications within 60 second window`() {
         val policy = NotificationPolicy(fakeTime)
         val prefs = UserPreferences(

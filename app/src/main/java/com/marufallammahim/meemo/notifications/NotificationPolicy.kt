@@ -7,6 +7,10 @@ import java.util.LinkedHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** Builds an unambiguous signature from independently supplied notification fields. */
+internal fun notificationContentSignature(title: String, body: String): String =
+    "${title.length}:$title${body.length}:$body"
+
 data class TransientNotificationItem(
     val packageName: String,
     val appDisplayName: String,
