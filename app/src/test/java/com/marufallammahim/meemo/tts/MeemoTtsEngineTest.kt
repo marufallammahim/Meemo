@@ -23,6 +23,12 @@ class MeemoTtsEngineTest {
     }
 
     @Test
+    fun `accepts only successful platform TTS operation results`() {
+        assertTrue(TextToSpeech.SUCCESS.isSuccessfulTtsOperation())
+        assertFalse(TextToSpeech.ERROR.isSuccessfulTtsOperation())
+    }
+
+    @Test
     fun `clamps finite speech rates to supported range`() {
         assertEquals(0.5f, MeemoTtsEngine.normalizeSpeechRate(0.1f), 0.0f)
         assertEquals(1.5f, MeemoTtsEngine.normalizeSpeechRate(1.5f), 0.0f)

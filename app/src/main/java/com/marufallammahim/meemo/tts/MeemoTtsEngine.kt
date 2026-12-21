@@ -26,6 +26,9 @@ internal fun TtsEngineState.acceptsSpeech(): Boolean =
 internal fun Int.isSupportedTtsLanguageStatus(): Boolean =
     this >= TextToSpeech.LANG_AVAILABLE
 
+internal fun Int.isSuccessfulTtsOperation(): Boolean =
+    this == TextToSpeech.SUCCESS
+
 @Singleton
 class MeemoTtsEngine @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -195,7 +198,13 @@ class MeemoTtsEngine @Inject constructor(
         }
 
         val locale = Locale.forLanguageTag(request.languageTag)
-        val languageStatus = engine.setLanguage(locale)
+        val languageStatus = try {
+            engine.setLanguage(locale)
+        } catch (_: RuntimeException) {
+            safeLogger.warn("MeemoTtsEngine", "TTS engine failed to select locale ${request.languageTag}")
+            executeActionLocked(engine, speechQueue.complete(request.id, nowMillis))
+            return
+        }
         if (!languageStatus.isSupportedTtsLanguageStatus()) {
             safeLogger.warn(
                 "MeemoTtsEngine",
@@ -204,11 +213,22 @@ class MeemoTtsEngine @Inject constructor(
             executeActionLocked(engine, speechQueue.complete(request.id, nowMillis))
             return
         }
-        engine.setSpeechRate(normalizeSpeechRate(request.speechRate))
-        // Only one utterance is submitted to Android at a time; the app queue owns ordering.
-        val result = engine.speak(request.text, TextToSpeech.QUEUE_FLUSH, null, request.id)
-        if (result != TextToSpeech.SUCCESS) {
-            safeLogger.warn("MeemoTtsEngine", "TTS engine rejected an utterance")
+
+        // A disconnected or faulty platform engine may throw instead of returning ERROR.
+        // Treat both failure modes as a completed request so later speech can still run.
+        val result = try {
+            val rateResult = engine.setSpeechRate(normalizeSpeechRate(request.speechRate))
+            if (rateResult.isSuccessfulTtsOperation()) {
+                // Only one utterance is submitted to Android at a time; the app queue owns ordering.
+                engine.speak(request.text, TextToSpeech.QUEUE_FLUSH, null, request.id)
+            } else {
+                rateResult
+            }
+        } catch (_: RuntimeException) {
+            TextToSpeech.ERROR
+        }
+        if (!result.isSuccessfulTtsOperation()) {
+            safeLogger.warn("MeemoTtsEngine", "TTS engine failed to configure or submit an utterance")
             executeActionLocked(engine, speechQueue.complete(request.id, System.currentTimeMillis()))
         }
     }
