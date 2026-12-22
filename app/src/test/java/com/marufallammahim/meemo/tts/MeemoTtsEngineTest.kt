@@ -29,6 +29,17 @@ class MeemoTtsEngineTest {
     }
 
     @Test
+    fun `language capability probe returns supported status`() {
+        assertTrue(isTtsLanguageAvailableSafely { TextToSpeech.LANG_AVAILABLE })
+        assertFalse(isTtsLanguageAvailableSafely { TextToSpeech.LANG_NOT_SUPPORTED })
+    }
+
+    @Test
+    fun `language capability probe safely rejects platform runtime failures`() {
+        assertFalse(isTtsLanguageAvailableSafely { throw IllegalStateException("service disconnected") })
+    }
+
+    @Test
     fun `clamps finite speech rates to supported range`() {
         assertEquals(0.5f, MeemoTtsEngine.normalizeSpeechRate(0.1f), 0.0f)
         assertEquals(1.5f, MeemoTtsEngine.normalizeSpeechRate(1.5f), 0.0f)
