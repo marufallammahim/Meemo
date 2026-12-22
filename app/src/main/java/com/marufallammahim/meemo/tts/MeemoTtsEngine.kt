@@ -29,6 +29,13 @@ internal fun Int.isSupportedTtsLanguageStatus(): Boolean =
 internal fun Int.isSuccessfulTtsOperation(): Boolean =
     this == TextToSpeech.SUCCESS
 
+internal fun isTtsLanguageAvailableSafely(checkAvailability: () -> Int): Boolean =
+    try {
+        checkAvailability().isSupportedTtsLanguageStatus()
+    } catch (_: RuntimeException) {
+        false
+    }
+
 @Singleton
 class MeemoTtsEngine @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -92,7 +99,11 @@ class MeemoTtsEngine @Inject constructor(
         if (!_state.value.acceptsSpeech()) return false
         val engine = tts ?: return false
         val locale = Locale.forLanguageTag(languageTag)
-        return engine.isLanguageAvailable(locale).isSupportedTtsLanguageStatus()
+        val supported = isTtsLanguageAvailableSafely { engine.isLanguageAvailable(locale) }
+        if (!supported) {
+            safeLogger.warn("MeemoTtsEngine", "TTS engine could not confirm support for $languageTag")
+        }
+        return supported
     }
 
     @Synchronized
