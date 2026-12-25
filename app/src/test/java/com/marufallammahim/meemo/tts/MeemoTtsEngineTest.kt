@@ -29,6 +29,19 @@ class MeemoTtsEngineTest {
     }
 
     @Test
+    fun `parses supported TTS language tags`() {
+        assertEquals("en", parseTtsLocale("en-US")?.language)
+        assertEquals("bn", parseTtsLocale("bn-BD")?.language)
+    }
+
+    @Test
+    fun `rejects blank and undefined TTS language tags`() {
+        assertNull(parseTtsLocale(""))
+        assertNull(parseTtsLocale("   "))
+        assertNull(parseTtsLocale("und"))
+    }
+
+    @Test
     fun `language capability probe returns supported status`() {
         assertTrue(isTtsLanguageAvailableSafely { TextToSpeech.LANG_AVAILABLE })
         assertFalse(isTtsLanguageAvailableSafely { TextToSpeech.LANG_NOT_SUPPORTED })
