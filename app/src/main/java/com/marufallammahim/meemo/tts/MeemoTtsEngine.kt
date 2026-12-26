@@ -29,6 +29,15 @@ internal fun Int.isSupportedTtsLanguageStatus(): Boolean =
 internal fun Int.isSuccessfulTtsOperation(): Boolean =
     this == TextToSpeech.SUCCESS
 
+internal fun parseTtsLocale(languageTag: String): Locale? {
+    val tag = languageTag.trim()
+    if (tag.isEmpty()) return null
+
+    return Locale.forLanguageTag(tag).takeIf {
+        it.language.isNotBlank() && !it.language.equals("und", ignoreCase = true)
+    }
+}
+
 internal fun isTtsLanguageAvailableSafely(checkAvailability: () -> Int): Boolean =
     try {
         checkAvailability().isSupportedTtsLanguageStatus()
@@ -98,7 +107,7 @@ class MeemoTtsEngine @Inject constructor(
     fun isLanguageSupported(languageTag: String): Boolean {
         if (!_state.value.acceptsSpeech()) return false
         val engine = tts ?: return false
-        val locale = Locale.forLanguageTag(languageTag)
+        val locale = parseTtsLocale(languageTag) ?: return false
         val supported = isTtsLanguageAvailableSafely { engine.isLanguageAvailable(locale) }
         if (!supported) {
             safeLogger.warn("MeemoTtsEngine", "TTS engine could not confirm support for $languageTag")
@@ -208,7 +217,12 @@ class MeemoTtsEngine @Inject constructor(
             return
         }
 
-        val locale = Locale.forLanguageTag(request.languageTag)
+        val locale = parseTtsLocale(request.languageTag)
+        if (locale == null) {
+            safeLogger.warn("MeemoTtsEngine", "TTS request rejected an invalid language tag")
+            executeActionLocked(engine, speechQueue.complete(request.id, nowMillis))
+            return
+        }
         val languageStatus = try {
             engine.setLanguage(locale)
         } catch (_: RuntimeException) {
