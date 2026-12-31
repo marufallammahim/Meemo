@@ -10,10 +10,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -28,6 +34,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.marufallammahim.meemo.domain.model.AppLanguageMode
 import com.marufallammahim.meemo.domain.model.AppThemeMode
@@ -387,6 +396,7 @@ fun PrivacyAndSettingsScreen(
 ) {
     val prefs by viewModel.preferences.collectAsStateWithLifecycle()
     var aiKeyInput by remember { mutableStateOf("") }
+    var aiKeyVisible by remember { mutableStateOf(false) }
     var aiEndpointInput by remember(prefs.aiEndpointUrl) { mutableStateOf(prefs.aiEndpointUrl) }
     var aiModelInput by remember(prefs.aiModelName) { mutableStateOf(prefs.aiModelName) }
 
@@ -552,12 +562,30 @@ fun PrivacyAndSettingsScreen(
                         onValueChange = { aiKeyInput = it },
                         label = { Text("API Key (Encrypted in AndroidKeyStore)") },
                         modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = if (aiKeyVisible) KeyboardType.PasswordVisible else KeyboardType.Password,
+                            autoCorrectEnabled = false,
+                        ),
+                        visualTransformation = if (aiKeyVisible) {
+                            VisualTransformation.None
+                        } else {
+                            PasswordVisualTransformation()
+                        },
+                        trailingIcon = {
+                            IconButton(onClick = { aiKeyVisible = !aiKeyVisible }) {
+                                Icon(
+                                    imageVector = if (aiKeyVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                                    contentDescription = if (aiKeyVisible) "Hide API key" else "Show API key",
+                                )
+                            }
+                        }
                     )
                     Button(
                         onClick = {
                             viewModel.configureAiProvider(prefs.aiFallbackEnabled, aiEndpointInput, aiModelInput, aiKeyInput)
                             aiKeyInput = ""
+                            aiKeyVisible = false
                         }
                     ) {
                         Text("Save Encrypted AI Configuration")
