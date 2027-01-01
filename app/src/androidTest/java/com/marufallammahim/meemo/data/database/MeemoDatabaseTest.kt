@@ -21,14 +21,16 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class MeemoDatabaseTest {
-
     private lateinit var database: MeemoDatabase
     private lateinit var dao: MeemoDao
 
     @Before
     fun createDb() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        database = Room.inMemoryDatabaseBuilder(context, MeemoDatabase::class.java)
+        database = Room.inMemoryDatabaseBuilder(
+            context,
+            MeemoDatabase::class.java,
+        )
             .allowMainThreadQueries()
             .build()
         dao = database.meemoDao()
@@ -49,7 +51,7 @@ class MeemoDatabaseTest {
             requiresConfirmation = false,
             isEnabled = true,
             usageCount = 0,
-            createdAtMs = 1000L
+            createdAtMs = 1000L,
         )
         dao.upsertAlias(alias)
         val found = dao.findAliasByTrigger("WORK BROWSER")
@@ -61,7 +63,7 @@ class MeemoDatabaseTest {
             title = "Torch Test",
             languageCode = "en-US",
             startedAtMs = 1000L,
-            lastActiveAtMs = 1005L
+            lastActiveAtMs = 1005L,
         )
         dao.upsertSession(session)
         dao.insertMessage(
@@ -72,8 +74,8 @@ class MeemoDatabaseTest {
                 contentText = "Turn on flashlight",
                 detectedIntent = "TORCH_ON",
                 executionStatus = "SUCCESS",
-                createdAtMs = 1001L
-            )
+                createdAtMs = 1001L,
+            ),
         )
         dao.upsertConsent(
             ConsentRecordEntity(
@@ -81,8 +83,8 @@ class MeemoDatabaseTest {
                 isGranted = true,
                 disclosureVersion = "1.0.0",
                 updatedAtMs = 1002L,
-                notes = "Granted in test"
-            )
+                notes = "Granted in test",
+            ),
         )
 
         dao.purgeAllUserData()
